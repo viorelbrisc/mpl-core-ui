@@ -78,6 +78,8 @@ async function preview() {
 it('shows both fees and drops the market when source or wallet changes', async () => {
   const { switchTo } = mount();
   await preview();
+  expect(screen.getByText(/via deBridge/)).toHaveTextContent('0.40% Bitpont fee');
+  expect(screen.getByText(/other routes with different fees/)).toBeInTheDocument();
   const link = await screen.findByRole('link');
   expect(link).toHaveAttribute('href', 'https://www.bitpont.com/bridge/base/usdc/solana/sol/');
   expect(link).toHaveAttribute('rel', 'noopener noreferrer');

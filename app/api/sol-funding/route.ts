@@ -27,7 +27,8 @@ export async function GET(request: Request) {
       method: 'POST',
       redirect: 'error',
       headers: { 'Content-Type': 'application/json' },
-      next: { revalidate: 8 },
+      // Even brief stale-while-revalidate caching can serve an expired quote after an idle period.
+      cache: 'no-store',
       signal: AbortSignal.timeout(6000),
       body: JSON.stringify({
         sourceChain: chain,
@@ -47,7 +48,8 @@ export async function GET(request: Request) {
     const ttl = q.expiresAt - Date.now();
     if (
       state !== 'available' ||
-      q?.warning !== null ||
+      q.provider !== 'debridge' ||
+      q.warning !== null ||
       q.executable !== false ||
       q.submitted !== false ||
       q.reviewUrl !== reviewPath(source) ||
@@ -66,6 +68,7 @@ export async function GET(request: Request) {
       ttl < 3000 ||
       ttl > 60000 ||
       fee?.state !== 'quoted' ||
+      fee.chainId !== chain ||
       fee.bps !== 40 ||
       fee.expectedBaseUnits !== '100000' ||
       fee.sourceAsset !== source.usdc ||

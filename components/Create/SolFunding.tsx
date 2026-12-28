@@ -51,8 +51,8 @@ function FundingExample() {
       <summary style={{ cursor: 'pointer' }}>Preview a bridge from USDC</summary>
       <Stack gap="xs" mt="xs">
         <Text size="sm">
-          Example for 25 USDC. Bitpont charges 0.40% of the input. Source fees and gas can exceed a
-          small mint cost.
+          Example for 25 USDC via deBridge. This route includes a 0.40% Bitpont fee. Source fees and
+          gas can exceed a small mint cost.
         </Text>
         <Group align="end" gap="xs">
           <NativeSelect
@@ -80,8 +80,8 @@ function FundingExample() {
                 on {source.label} is {preview.extra} plus gas.
               </Text>
               <Text size="sm">
-                Enter your amount on Bitpont and verify the fee payer as the recipient before
-                signing.
+                Bitpont may show other routes with different fees. Enter your amount and verify the
+                fee payer as the recipient before signing.
               </Text>
               <Anchor
                 href={`https://www.bitpont.com${reviewPath(source)}`}
@@ -91,7 +91,7 @@ function FundingExample() {
                   if (Date.now() >= preview.expiresAt) event.preventDefault();
                 }}
               >
-                Review on Bitpont (new tab)
+                Compare on Bitpont (new tab)
               </Anchor>
             </>
           )}

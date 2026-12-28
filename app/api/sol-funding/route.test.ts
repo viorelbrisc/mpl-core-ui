@@ -10,6 +10,7 @@ function sample(index = 0, changes = {}) {
   const source = sources[index];
   const polygon = source.network === 'polygon';
   const data = {
+    provider: 'debridge',
     warning: null,
     submitted: false,
     executable: false,
@@ -22,6 +23,7 @@ function sample(index = 0, changes = {}) {
     expiresAt: Date.now() + 25000,
     fee: {
       state: 'quoted',
+      chainId: `evm:${source.id}`,
       bps: 40,
       sourceAsset: source.usdc,
       basis: 'source-input',
@@ -67,6 +69,7 @@ it.each(sources.map((source, index) => ({ ...source, index })))(
     expect(response.headers.get('Cache-Control')).toBe('no-store');
     const [url, init] = fetchQuote.mock.calls[0];
     expect(url).toBe('https://www.bitpont.com/api/v1/agent/bridge/quote');
+    expect(init.cache).toBe('no-store');
     expect(init.headers).toEqual({ 'Content-Type': 'application/json' });
     expect(JSON.parse(init.body)).toEqual({
       sourceChain: `evm:${id}`,
@@ -83,6 +86,7 @@ it('rejects unknown markets before contacting the provider', async () => {
   expect(fetchQuote).not.toHaveBeenCalled();
 });
 it.each([
+  { provider: 'other' },
   { warning: 'high loss' },
   { submitted: true },
   { executable: true },
@@ -97,6 +101,11 @@ it.each([
   { reviewUrl: 'https://example.org/' },
 ])('drops unusable quotes %p', async (changes) => {
   sample(0, changes);
+  expect((await request('base')).status).toBe(503);
+});
+it('rejects a fee reported on a different network', async () => {
+  const data = sample();
+  data.fee.chainId = 'evm:1';
   expect((await request('base')).status).toBe(503);
 });
 it('does not forward an upstream error', async () => {
