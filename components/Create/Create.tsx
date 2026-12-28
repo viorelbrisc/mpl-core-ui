@@ -8,6 +8,7 @@ import { base58 } from '@metaplex-foundation/umi/serializers';
 import { notifications } from '@mantine/notifications';
 import { useUmi } from '@/providers/useUmi';
 import { CreateFormProvider, useCreateForm } from './CreateFormContext';
+import { SolFunding } from './SolFunding';
 import { ConfigurePlugins } from './ConfigurePlugins';
 import { AuthorityManagedPluginValues, createOracleFromInput, defaultAuthorityManagedPluginValues, validatePubkey, validateUri } from '@/lib/form';
 
@@ -495,6 +496,7 @@ export function Create() {
           </Stack>
         </Fieldset>
 
+        {!opened && <SolFunding payer={umi.payer.publicKey} />}
         <Flex gap="lg">
           <Button onClick={handleCreate} disabled={!form.isValid()}>Create Asset</Button>
         </Flex>
